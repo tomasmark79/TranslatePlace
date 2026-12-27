@@ -89,7 +89,9 @@ The build does not install, start or configure the API server.
 ## Usage
 
 Assign a shortcut in Preferences, then select text in an editable field and press it. The original is
-saved to history before the translation request. The panel menu provides history
+saved to history before the translation request. Terminal emulators (`terminal`, `console`, `kitty`,
+`alacritty`, `wezterm`, `foot`, `ghostty`) are intentionally blocked because simulated `Ctrl+C`
+could interrupt a running command. The panel menu provides history
 and Preferences; click a history entry to see the original and translation.
 **Delete history** appears when history contains entries and asks for confirmation
 before deleting all saved originals and translations.
@@ -131,7 +133,8 @@ check and Ctrl+V; disable replacement when you need to review the destination.
 **Copy translation to clipboard** is a separate option, disabled by default.
 Enable it to keep translations ready for manual pasting, even when automatic
 replacement is off. Automatic replacement also puts the translation on the
-clipboard. If replacement is skipped, the result remains available in history.
+clipboard. Copying is also skipped if the clipboard changed while translating;
+if replacement or copying is skipped, the result remains available in history.
 Originals and completed translations are saved in every mode.
 
 History is stored in `$XDG_STATE_HOME/translateplace/history.json`, defaulting to
@@ -160,7 +163,7 @@ additional secrets or running translation server.
 
 Both commands validate metadata, JavaScript and the XML schema and run regression
 tests for text protection, language settings, shortcuts, API addresses/timeouts,
-clipboard handling, extension lifecycle and history. The output is `dist/translateplace@digitalspace.name.zip`.
+clipboard handling, extension lifecycle and history. Building writes `dist/translateplace@digitalspace.name.zip`.
 `-b` and `-r` are build aliases; `-i`, `-bi` and `-ri` build current sources and install them.
 
 Compare with a separately saved reference archive, if available:
@@ -171,7 +174,7 @@ Compare with a separately saved reference archive, if available:
 
 This checks identical paths and bytes for every packaged file, including metadata.
 ZIP timestamps and compression may differ. A metadata update also counts as a difference.
-The package contains runtime JavaScript, metadata, the license and the XML schema; GNOME compiles
+The package contains runtime JavaScript, metadata, the panel icon, the license and the XML schema; GNOME compiles
 the schema during installation. The translation server and tests are not bundled.
 
 Project: [TranslatePlace](https://github.com/tomasmark79/TranslatePlace).
@@ -215,7 +218,8 @@ nix-shell -p gjs libsoup_3 gobject-introspection --run './build.sh'
 After installing runtime dependencies, start a fresh GNOME session if needed.
 
 If the API cannot be reached, check your configured server's health endpoint and
-its process or service (for example, `translation-api.service` for a service deployment). If automatic paste is skipped, check window focus,
+its process or service (for example, `translation-api.service` for a service deployment). If `history.json` fails to load (for example, corrupt JSON),
+translation is disabled to avoid overwriting saved history. If automatic paste is skipped, check window focus,
 clipboard changes and editor shortcut support; the result remains in history.
 Start a fresh GNOME session if an installed code change does not appear.
 Report problems in the [issue tracker](https://github.com/tomasmark79/TranslatePlace/issues).
